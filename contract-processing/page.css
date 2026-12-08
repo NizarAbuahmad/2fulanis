@@ -3,7 +3,8 @@
    Only holds what the main stylesheet does not already provide. */
 
 html{scroll-padding-top:90px;}
-.lang-toggle button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px;}
+.lang-toggle button:focus-visible{outline:2px solid var(--teal);outline-offset:-3px;}
+.lang-toggle button.active:focus-visible{outline-color:var(--gold);}
 
 /* a longer headline than the main page's, so slightly smaller; keep "Shelf-Ready." on one line */
 .hero h1{font-size:clamp(2.2rem,5.2vw,3.8rem);}

@@ -21,6 +21,7 @@ function setLang(lang){
     el.setAttribute('aria-label', lang==='fr' ? el.dataset.ariaFr : el.dataset.ariaEn);
   });
   document.title = PAGE_TITLE[lang];
+  try{ sessionStorage.setItem('lang', lang); }catch(e){}
   document.querySelectorAll('#btn-en').forEach(b=>b.classList.toggle('active',lang==='en'));
   document.querySelectorAll('#btn-fr').forEach(b=>b.classList.toggle('active',lang==='fr'));
 }
@@ -225,3 +226,20 @@ function closeRecipe(e){
   document.body.classList.remove('menu-locked');
 }
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeRecipe(); });
+
+/* ===== ARRIVING FROM ANOTHER PAGE =====
+   Keep the language chosen there (or ?lang=fr), and ?interest=wholesale pre-selects "Wholesale / bulk pricing". */
+(function(){
+  const q = new URLSearchParams(location.search);
+  let lang = (q.get('lang') || '').toLowerCase();
+  if(lang!=='fr' && lang!=='en'){ try{ lang = sessionStorage.getItem('lang'); }catch(e){} }
+  if(lang==='fr' || lang==='en') setLang(lang);
+  if(q.get('interest')==='wholesale') document.getElementById('interest').value = 'Wholesale / bulk pricing';
+})();
+
+/* Back/forward cache restores the page without re-running this script, so re-apply the current language */
+addEventListener('pageshow', e=>{
+  if(!e.persisted) return;
+  let l; try{ l = sessionStorage.getItem('lang'); }catch(err){}
+  if((l==='fr' || l==='en') && l!==document.documentElement.lang) setLang(l);
+});

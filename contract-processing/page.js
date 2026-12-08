@@ -43,6 +43,7 @@ const TITLE = {
 function setLang(lang){
   document.documentElement.lang = lang;
   document.title = TITLE[lang];
+  try{ sessionStorage.setItem('lang', lang); }catch(e){}
 
   document.querySelectorAll('[data-en]').forEach(el=>{
     const txt = el.getAttribute('data-'+lang);
@@ -70,11 +71,19 @@ function setLang(lang){
 document.getElementById('btn-en').addEventListener('click', ()=>setLang('en'));
 document.getElementById('btn-fr').addEventListener('click', ()=>setLang('fr'));
 
-/* Share a French link with ?lang=fr */
-const wanted = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+/* ?lang=fr for shared links; otherwise keep the language chosen on the previous page of this visit */
+let wanted = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+if(wanted!=='fr' && wanted!=='en'){ try{ wanted = sessionStorage.getItem('lang'); }catch(e){} }
 setLang(wanted === 'fr' ? 'fr' : 'en');
 
 /* ===== NAV SHADOW ON SCROLL ===== */
 window.addEventListener('scroll', ()=>{
   document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 30);
 }, {passive:true});
+
+/* Back/forward cache restores the page without re-running this script, so re-apply the current language */
+addEventListener('pageshow', e=>{
+  if(!e.persisted) return;
+  let l; try{ l = sessionStorage.getItem('lang'); }catch(err){}
+  if((l==='fr' || l==='en') && l!==document.documentElement.lang) setLang(l);
+});
