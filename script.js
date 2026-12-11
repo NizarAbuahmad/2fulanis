@@ -227,6 +227,14 @@ function closeRecipe(e){
 }
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeRecipe(); });
 
+/* ===== FILM: the big play button starts the video, then gets out of the way ===== */
+(function(){
+  const v = document.querySelector('.film-video'), b = document.querySelector('.film-play');
+  if(!v || !b) return;
+  b.addEventListener('click', ()=>{ v.play().catch(()=>{}); v.focus(); });
+  v.addEventListener('play', ()=>{ b.hidden = true; });
+})();
+
 /* ===== ARRIVING FROM ANOTHER PAGE =====
    Keep the language chosen there (or ?lang=fr), and ?interest=wholesale pre-selects "Wholesale / bulk pricing". */
 (function(){
